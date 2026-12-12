@@ -58,6 +58,7 @@ export function normalizeLanguage(name: string): string {
 	const lower = name.toLowerCase();
 	return Object.hasOwn(aliases, lower) ? aliases[lower] : lower;
 }
-export function supportsLanguage(name: string): boolean {
+export type Language = keyof typeof languages;
+export function supportsLanguage(name: string): name is Language {
 	return Object.hasOwn(languages, name);
 }

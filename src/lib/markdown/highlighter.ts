@@ -1,27 +1,38 @@
-import { createHighlighterCore } from "shiki/core";
-import { createOnigurumaEngine } from "shiki/engine/oniguruma";
+import type { HighlighterCore } from "shiki/core";
+import { languages, type Language } from "./languages.ts";
 
-import { languages, supportsLanguage } from "./languages";
+let highlighterPromise: Promise<HighlighterCore> | undefined;
+export type WasmLoader = () => Promise<Response | typeof import("shiki/wasm")>;
 
-let highlighterPromise: ReturnType<typeof createHighlighterCore> | undefined;
-export async function prepareHighlighter(names: string[]) {
+async function initialize(names: Language[], loadWasm: WasmLoader) {
+	const [{ createHighlighter }, wasm, langs] = await Promise.all([
+		import("./shiki.ts"),
+		loadWasm(),
+		Promise.all(names.map((name) => languages[name]()))
+	]);
+	return createHighlighter(wasm, langs);
+}
+
+export async function prepareHighlighter(names: Language[], loadWasm: WasmLoader) {
 	// Cache the promise, not only the resolved instance, so initialization cannot race.
-	highlighterPromise ??= createHighlighterCore({
-		themes: [import("shiki/themes/vitesse-dark.mjs"), import("shiki/themes/vitesse-light.mjs")],
-		// Fetch the first requested grammars alongside themes and WASM, not after them.
-		langs: names.filter(supportsLanguage).map((name) => languages[name as keyof typeof languages]()),
-		engine: createOnigurumaEngine(import("shiki/wasm"))
-	}).catch((error) => {
+	highlighterPromise ??= initialize(names, loadWasm).catch((error) => {
 		// A failed grammar/theme request must not permanently poison initialization.
 		highlighterPromise = undefined;
 		throw error;
 	});
 	const highlighter = await highlighterPromise;
-	const loaded = new Set(highlighter.getLoadedLanguages());
-	await Promise.all(
-		names
-			.filter((name) => !loaded.has(name) && supportsLanguage(name))
-			.map((name) => highlighter.loadLanguage(languages[name as keyof typeof languages]()))
-	);
+	const loaded = highlighter.getLoadedLanguages();
+	const missing = names.filter((name) => !loaded.includes(name));
+	if (missing.length) await highlighter.loadLanguage(...missing.map((name) => languages[name]()));
 	return highlighter;
+}
+
+export function highlight(highlighter: HighlighterCore, lang: Language, code: string, tokenizeTimeLimit = 20) {
+	return highlighter.codeToHtml(code, {
+		lang,
+		defaultColor: false,
+		themes: { dark: "vitesse-dark", light: "vitesse-light" },
+		tokenizeMaxLineLength: 1_000,
+		tokenizeTimeLimit
+	});
 }

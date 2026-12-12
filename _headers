@@ -6,6 +6,9 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# Workers receive their own CSP. The adapter appends immutable cache rules.
+# Keep the adapter's general no-cache rule before its immutable override.
+/_app/*
+
+# Workers receive their own CSP.
 /_app/immutable/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'

@@ -67,6 +67,7 @@
 		};
 		dragging = true;
 		handle.setPointerCapture(event.pointerId);
+		window.addEventListener("pointermove", move);
 	}
 
 	function move(event: PointerEvent) {
@@ -80,6 +81,7 @@
 		if (!drag || (event && event.pointerId !== drag.pointer)) return;
 		const pointer = drag.pointer;
 		drag = null;
+		window.removeEventListener("pointermove", move);
 		dragging = false;
 		if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
 		handle.blur();
@@ -140,6 +142,7 @@
 			// Keep the default split if a preference cannot be read.
 		}
 		return () => {
+			window.removeEventListener("pointermove", move);
 			mobile.removeEventListener("change", updateOrientation);
 			clearTimeout(saveTimer);
 			save();
@@ -147,7 +150,7 @@
 	});
 </script>
 
-<svelte:window onpointermove={move} onpointerup={stop} onpointercancel={stop} onblur={() => stop()} onpagehide={save} />
+<svelte:window onpointerup={stop} onpointercancel={stop} onblur={() => stop()} onpagehide={save} />
 
 <div
 	bind:this={group}

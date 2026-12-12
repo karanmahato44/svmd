@@ -1,5 +1,10 @@
+<script module lang="ts">
+	declare const __EXAMPLE_PREVIEW__: string;
+</script>
+
 <script lang="ts">
 	import SplitPane from "#lib/components/SplitPane.svelte";
+	import { DEFAULT_SOURCE } from "#lib/markdown/example.ts";
 	import { getSourcePage, SOURCE_PAGE_SIZE } from "#lib/markdown/pagination.ts";
 	import type { MainMessage, WorkerMessage } from "#lib/types/types.ts";
 	import MarkdownWorker from "#lib/workers/markdown.worker.ts?worker";
@@ -7,8 +12,6 @@
 	import { onMount, tick } from "svelte";
 
 	const STORAGE_KEY = "svmd_source_v1";
-	const DEFAULT_SOURCE =
-		"Extremely fast, no-BS Markdown renderer.\n\n```py\nprint(chr(sum(range(ord(min(str(not())))))))\n```";
 	let source = $state("");
 	let pageIndex = $state(0);
 	const sourcePage = $derived(getSourcePage(source, pageIndex));
@@ -20,6 +23,7 @@
 	let editorRef: HTMLTextAreaElement;
 	let previewRef: HTMLElement;
 	let worker: Worker | null = null;
+	let fromExample = false;
 	let revision = 0;
 	let edited = false;
 	let disposed = false;
@@ -73,7 +77,8 @@
 		busy = true;
 		loading = true;
 		// Only copy the visible section across threads, regardless of document size.
-		const request: WorkerMessage = { type: "RENDER", id: revision, page: sourcePage };
+		const request: WorkerMessage = { type: "RENDER", id: revision, content: sourcePage.content, fromExample };
+		fromExample = false;
 		watchdog = setTimeout(failRender, 10000);
 		try {
 			worker.postMessage(request);
@@ -91,6 +96,8 @@
 			ready = true;
 			dispatchRender();
 		} else {
+			// Start downloading the parser during the debounce interval on the first edit.
+			if (!worker && fromExample) startWorker();
 			renderTimer = setTimeout(() => {
 				ready = true;
 				dispatchRender();
@@ -134,8 +141,8 @@
 
 	function onInput(event: Event) {
 		const input = event.currentTarget as HTMLTextAreaElement;
-		const { start, end } = sourcePage;
-		source = source.slice(0, start) + input.value + source.slice(end);
+		const { start, end, pageCount } = sourcePage;
+		source = pageCount === 1 ? input.value : source.slice(0, start) + input.value + source.slice(end);
 		changed();
 	}
 
@@ -253,7 +260,7 @@
 		const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".copy-btn") : null;
 		if (!target || !previewRef.contains(target)) return;
 		event.preventDefault();
-		const code = target.closest(".svmd-code-block, .svmd-warn-block")?.querySelector("pre code");
+		const code = target.closest(".svmd-code-block")?.querySelector("pre code");
 		if (!code) return;
 		try {
 			const text = code.textContent ?? "";
@@ -271,19 +278,25 @@
 		}
 	}
 
+	function showInitialSource(value: unknown) {
+		if (disposed || edited) return;
+		source = typeof value === "string" ? value : DEFAULT_SOURCE;
+		if (!worker && source === DEFAULT_SOURCE) {
+			fromExample = true;
+			renderedHtml = __EXAMPLE_PREVIEW__;
+			loading = false;
+		} else {
+			scheduleRender(true);
+		}
+	}
+
 	onMount(() => {
-		startWorker();
 		void get<unknown>(STORAGE_KEY)
-			.then((cached) => {
-				if (disposed || edited) return;
-				source = typeof cached === "string" ? cached : DEFAULT_SOURCE;
-				scheduleRender(true);
-			})
+			.then(showInitialSource)
 			.catch(() => {
 				if (disposed || edited) return;
-				source = DEFAULT_SOURCE;
 				notice = "Local storage is unavailable. Export Markdown to keep a copy.";
-				scheduleRender(true);
+				showInitialSource(DEFAULT_SOURCE);
 			});
 		const flush = () => {
 			if (document.visibilityState === "hidden") saveSource();
@@ -580,32 +593,6 @@
 		background: var(--code-copy-hover);
 		border-color: var(--code-border);
 		color: var(--preview-heading);
-	}
-
-	:global(.svmd-warn-block) {
-		border: 1px solid var(--warn-border);
-		background: var(--warn-bg);
-	}
-
-	:global(.svmd-warn-header) {
-		border-bottom: 1px solid var(--warn-border);
-		background: var(--warn-header-bg);
-		color: var(--warn-text);
-	}
-
-	:global(.svmd-warn-copy) {
-		color: var(--warn-text);
-		opacity: 1;
-	}
-
-	:global(.svmd-warn-copy:hover) {
-		background: var(--warn-copy-hover);
-		color: var(--warn-text);
-		opacity: 1;
-	}
-
-	:global(.svmd-warn-pre) {
-		color: var(--warn-muted);
 	}
 
 	:global(code) {

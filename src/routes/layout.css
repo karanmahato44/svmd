@@ -33,12 +33,6 @@
 	--code-header-hover: #18181b;
 	--code-copy-hover: #27272a;
 	--code-focus-ring: #3f3f46;
-	--warn-border: rgb(120 53 15 / 0.5);
-	--warn-bg: rgb(69 26 3 / 0.3);
-	--warn-header-bg: rgb(120 53 15 / 0.2);
-	--warn-text: #fbbf24;
-	--warn-muted: rgb(253 230 138 / 0.6);
-	--warn-copy-hover: rgb(120 53 15 / 0.4);
 }
 
 .dark {
@@ -77,11 +71,6 @@
 	--code-header-hover: #e4e6dc;
 	--code-copy-hover: #dfe1d5;
 	--code-focus-ring: #bec1b4;
-	--warn-border: rgb(217 119 6 / 0.38);
-	--warn-bg: rgb(254 243 199 / 0.58);
-	--warn-header-bg: rgb(252 211 77 / 0.22);
-	--warn-text: #92400e;
-	--warn-muted: rgb(120 53 15 / 0.72);
 	color-scheme: light;
 }
 
