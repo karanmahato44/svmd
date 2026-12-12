@@ -16,6 +16,7 @@ seedExample(exampleHighlight);
 const examplePreview = await renderMarkdown(DEFAULT_SOURCE, loadWasm);
 
 export default defineConfig({
+	environments: { ssr: { build: { minify: true } } },
 	define: {
 		__EXAMPLE_PREVIEW__: JSON.stringify(examplePreview.html),
 		__EXAMPLE_HIGHLIGHT__: JSON.stringify(exampleHighlight)

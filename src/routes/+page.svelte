@@ -7,7 +7,6 @@
 	import { DEFAULT_SOURCE } from "#lib/markdown/example.ts";
 	import { getSourcePage, SOURCE_PAGE_SIZE } from "#lib/markdown/pagination.ts";
 	import type { MainMessage, WorkerMessage } from "#lib/types/types.ts";
-	import MarkdownWorker from "#lib/workers/markdown.worker.ts?worker";
 	import { get, set } from "idb-keyval";
 	import { onMount, tick } from "svelte";
 
@@ -46,7 +45,8 @@
 
 	function startWorker() {
 		try {
-			worker = new MarkdownWorker();
+			// Vite bundles this URL only for the browser. A ?worker import also ships the grammars in the server build.
+			worker = new Worker(new URL("../lib/workers/markdown.worker.ts", import.meta.url), { type: "module" });
 			worker.onerror = failRender;
 			worker.onmessageerror = failRender;
 			worker.onmessage = (event: MessageEvent<MainMessage>) => {

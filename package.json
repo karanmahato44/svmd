@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
+		"preview": "wrangler dev --port 4173",
 		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -14,24 +14,24 @@
 		"lint": "oxfmt --check . && oxlint ."
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-cloudflare": "^8.0.1",
-		"@sveltejs/kit": "^3.1.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@tailwindcss/vite": "^4.3.3",
-		"@types/node": "^26.6.5",
-		"oxfmt": "^0.73.0",
-		"oxlint": "^1.88.0",
-		"svelte": "^5.57.2",
-		"svelte-check": "^4.7.7",
-		"tailwindcss": "^4.3.3",
+		"@sveltejs/adapter-cloudflare": "^9.1.0",
+		"@sveltejs/kit": "^3.5.2",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26.6.12",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
+		"svelte": "^5.60.2",
+		"svelte-check": "^4.8.0",
+		"tailwindcss": "^4.3.5",
 		"typescript": "~6.0.3",
-		"vite": "^8.3.4",
-		"wrangler": "^4.151.1"
+		"vite": "^8.4.2",
+		"wrangler": "^4.173.1"
 	},
 	"dependencies": {
 		"idb-keyval": "^6.3.0",
 		"markdown-it": "^15.0.3",
-		"shiki": "^4.5.0"
+		"shiki": "^4.6.1"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
